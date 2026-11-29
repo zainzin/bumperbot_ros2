@@ -10,12 +10,15 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 
 def generate_launch_description():
     robot_urdf_path = os.path.join(get_package_share_directory("bumperbot_description"), "urdf", "bumperbot.urdf.xacro")
+    ros_distro = os.environ['ROS_DISTRO'];
+    is_ignition = 'True' if ros_distro == 'humble' else 'False'
+
     model_args = DeclareLaunchArgument(
         name="model",
         default_value=robot_urdf_path,
         description="Absolute path to the URDF file"
     )
-    robot_description = ParameterValue(Command(["xacro ", LaunchConfiguration('model')]), value_type=str)
+    robot_description = ParameterValue(Command(["xacro ", LaunchConfiguration('model'), " is_ignition:=", is_ignition]), value_type=str)
     robot_state_publisher = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
